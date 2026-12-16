@@ -1,6 +1,10 @@
 (() => {
   const adFields = ["adPlacements", "adSlots", "playerAds"];
-  const playerPaths = new Set(["/youtubei/v1/player", "/youtubei/v1/next", "/youtubei/v1/get_watch"]);
+  const playerPaths = new Set([
+    "/youtubei/v1/player", "/youtubei/v1/next", "/youtubei/v1/get_watch",
+    "/youtubei/v1/resolve_url", "/youtubei/v1/playlist", "/playlist", "/watch"
+  ]);
+  const adFieldInJson = /"(?:adPlacements|adSlots|playerAds)"\s*:/;
 
   function removeAdFields(player) {
     if (!player || typeof player !== "object") {
@@ -40,26 +44,59 @@
       if (item?.playabilityStatus || item?.videoDetails || item?.streamingData) {
         removeAdFields(item);
       }
-      removeAdFields(item?.playerResponse);
+    }
+
+    // Autoplay can reuse player data nested inside a watch endpoint.
+    const pending = [data];
+    while (pending.length) {
+      const item = pending.pop();
+      if (!item || typeof item !== "object") {
+        continue;
+      }
+
+      removeAdFields(item.playerResponse);
+      for (const value of Object.values(item)) {
+        if (value && typeof value === "object") {
+          pending.push(value);
+        }
+      }
     }
     return data;
+  }
+
+  function isPlayerUrl(url) {
+    const responseUrl = url && new URL(url);
+    return responseUrl && responseUrl.origin === location.origin && playerPaths.has(responseUrl.pathname);
   }
 
   const readJson = Response.prototype.json;
   Response.prototype.json = function json() {
     const body = Reflect.apply(readJson, this, arguments);
-    const responseUrl = this.url && new URL(this.url);
-    if (!responseUrl || responseUrl.origin !== location.origin || !playerPaths.has(responseUrl.pathname)) {
-      return body;
-    }
-    return body.then(data => isPaused() ? data : filterResponse(data));
+    return isPlayerUrl(this.url) ? body.then(data => isPaused() ? data : filterResponse(data)) : body;
   };
+
+  const xhrResponse = Object.getOwnPropertyDescriptor(XMLHttpRequest.prototype, "response");
+  Object.defineProperty(XMLHttpRequest.prototype, "response", {
+    ...xhrResponse,
+    get() {
+      const data = xhrResponse.get.call(this);
+      if (this.responseType === "json" && isPlayerUrl(this.responseURL) && !isPaused()) {
+        return filterResponse(data);
+      }
+      return data;
+    }
+  });
 
   const parseJson = JSON.parse;
   JSON.parse = function parse(text, reviver) {
     const data = parseJson(text, reviver);
-    if (!isPaused() && data?.playabilityStatus && (data.videoDetails || data.streamingData)) {
-      removeAdFields(data);
+    if (!isPaused() && typeof text === "string" && adFieldInJson.test(text)) {
+      if (typeof reviver !== "function") {
+        return filterResponse(data);
+      }
+      if (data?.playabilityStatus && (data.videoDetails || data.streamingData)) {
+        removeAdFields(data);
+      }
     }
     return data;
   };
