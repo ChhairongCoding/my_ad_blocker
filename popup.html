@@ -11,5 +11,13 @@
   <h1>My Ad Blocker</h1>
   <p id="status" role="status">Checking protection…</p>
   <button id="toggle" type="button" disabled>Checking…</button>
+  <section id="youtube-panel" aria-labelledby="youtube-heading" hidden>
+    <h2 id="youtube-heading">YouTube</h2>
+    <p id="youtube-status" role="status"></p>
+    <ul id="youtube-activity" aria-label="Activity since the tab loaded" hidden>
+      <li id="youtube-filtered" hidden>Filtered ad data</li>
+      <li id="youtube-skipped" hidden>Clicked Skip</li>
+    </ul>
+  </section>
 </body>
 </html>

@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "minimum_chrome_version": "102",
   "name": "My Ad Blocker",
-  "version": "1.0.1",
+  "version": "1.0.3",
   "description": "Blocks selected ad networks and filters YouTube player ads.",
   "permissions": [
     "declarativeNetRequest",
