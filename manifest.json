@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "minimum_chrome_version": "102",
+  "name": "My Ad Blocker",
+  "version": "1.0.0",
+  "description": "Blocks selected ad networks and filters YouTube player ads.",
+  "permissions": [
+    "declarativeNetRequest",
+    "scripting"
+  ],
+  "host_permissions": ["https://www.youtube.com/*"],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://www.youtube.com/*"],
+      "js": ["youtube.js"],
+      "css": ["youtube.css"]
+    }
+  ],
+  "action": {
+    "default_popup": "popup.html"
+  },
+  "declarative_net_request": {
+    "rule_resources": [
+      {
+        "id": "ad_networks",
+        "enabled": true,
+        "path": "rules.json"
+      }
+    ]
+  }
+}

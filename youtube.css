@@ -1,0 +1,5 @@
+html[data-my-ad-blocker-youtube] ytd-companion-slot-renderer,
+html[data-my-ad-blocker-youtube] ytd-display-ad-renderer,
+html[data-my-ad-blocker-youtube] #related ytd-ad-slot-renderer {
+  display: none !important;
+}
