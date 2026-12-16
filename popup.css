@@ -39,3 +39,24 @@ button:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: -4px;
 }
+
+#youtube-panel {
+  border-top: 1px solid GrayText;
+  margin-top: 16px;
+  padding-top: 12px;
+}
+
+#youtube-heading {
+  font-size: 14px;
+  margin: 0;
+}
+
+#youtube-status {
+  margin: 4px 0 0;
+  min-height: 0;
+}
+
+#youtube-activity {
+  margin: 8px 0 0;
+  padding-inline-start: 18px;
+}

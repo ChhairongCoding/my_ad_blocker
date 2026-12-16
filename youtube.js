@@ -1,6 +1,7 @@
 let blockingEnabled = false;
 let skipTimer;
 let stateRequest = 0;
+let clickedSkip = false;
 
 function skipAd() {
   if (location.pathname !== "/watch") {
@@ -15,6 +16,7 @@ function skipAd() {
   if (skipButton && !skipButton.disabled && skipButton.getAttribute("aria-disabled") !== "true"
       && skipButton.getClientRects().length && getComputedStyle(skipButton).visibility === "visible") {
     skipButton.click();
+    clickedSkip = true;
   }
 }
 
@@ -41,9 +43,18 @@ async function refreshBlockingState() {
   }
 }
 
-chrome.runtime.onMessage.addListener(message => {
+chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
   if (message?.type === "blocking-state-changed") {
     void refreshBlockingState();
+  }
+  if (message?.type === "get-youtube-status") {
+    const filterStatus = document.documentElement.getAttribute("data-my-ad-blocker-player-status");
+    sendResponse({
+      watchPage: location.pathname === "/watch",
+      filterReady: filterStatus === "ready" || filterStatus === "filtered",
+      filtered: filterStatus === "filtered",
+      clickedSkip
+    });
   }
 });
 document.addEventListener("yt-navigate-finish", updateWatchPage);

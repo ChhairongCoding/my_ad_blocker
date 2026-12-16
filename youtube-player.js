@@ -5,6 +5,12 @@
     "/youtubei/v1/resolve_url", "/youtubei/v1/playlist", "/playlist", "/watch"
   ]);
   const adFieldInJson = /"(?:adPlacements|adSlots|playerAds)"\s*:/;
+  const statusAttribute = "data-my-ad-blocker-player-status";
+  let filtered = false;
+
+  function publishStatus() {
+    document.documentElement?.setAttribute(statusAttribute, filtered ? "filtered" : "ready");
+  }
 
   function removeAdFields(player) {
     if (!player || typeof player !== "object") {
@@ -12,7 +18,11 @@
     }
 
     for (const field of adFields) {
-      Reflect.deleteProperty(player, field);
+      const removed = Object.hasOwn(player, field) && Reflect.deleteProperty(player, field);
+      if (removed && !filtered) {
+        filtered = true;
+        publishStatus();
+      }
     }
     return player;
   }
@@ -100,4 +110,10 @@
     }
     return data;
   };
+
+  if (document.documentElement) {
+    publishStatus();
+  } else {
+    document.addEventListener("DOMContentLoaded", publishStatus, { once: true });
+  }
 })();
