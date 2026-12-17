@@ -1,5 +1,10 @@
 html[data-my-ad-blocker-youtube] ytd-companion-slot-renderer,
 html[data-my-ad-blocker-youtube] ytd-display-ad-renderer,
-html[data-my-ad-blocker-youtube] #related ytd-ad-slot-renderer {
+html[data-my-ad-blocker-youtube] #related ytd-ad-slot-renderer,
+html[data-my-ad-blocker-youtube] [data-my-ad-blocker-interruption] {
   display: none !important;
+}
+
+html[data-my-ad-blocker-youtube] .ytSnackbarContainerSnackbarContainer:has(> [data-my-ad-blocker-interruption]):not(:has(> snackbar-view-model:not([data-my-ad-blocker-interruption]))) {
+  pointer-events: none !important;
 }

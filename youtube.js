@@ -2,6 +2,16 @@ let blockingEnabled = false;
 let skipTimer;
 let stateRequest = 0;
 let clickedSkip = false;
+const interruptionObserver = new MutationObserver(markInterruptionNotices);
+
+function markInterruptionNotices() {
+  for (const notice of document.querySelectorAll("snackbar-view-model, tp-yt-paper-toast")) {
+    const message = notice.textContent.trim().replace(/\s+/g, " ");
+    const isInterruption = /^experiencing interruptions\?/i.test(message)
+      || Boolean(notice.querySelector('a[href*="support.google.com/youtube/answer/3037019"]'));
+    notice.toggleAttribute("data-my-ad-blocker-interruption", isInterruption);
+  }
+}
 
 function skipAd() {
   if (location.pathname !== "/watch") {
@@ -25,9 +35,17 @@ function updateWatchPage() {
   document.documentElement.toggleAttribute("data-my-ad-blocker-youtube", active);
 
   if (active && skipTimer === undefined) {
+    markInterruptionNotices();
+    interruptionObserver.observe(document.body, {
+      childList: true,
+      subtree: true,
+      characterData: true,
+      attributeFilter: ["href"]
+    });
     skipAd();
     skipTimer = setInterval(skipAd, 350);
   } else if (!active && skipTimer !== undefined) {
+    interruptionObserver.disconnect();
     clearInterval(skipTimer);
     skipTimer = undefined;
   }
